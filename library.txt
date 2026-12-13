@@ -1,0 +1,37 @@
+9
+Pod igoto
+Ivan Vazov
+1
+-
+Bai Ganyo
+Aleko Konstantinov
+0
+05.12.2026
+Tyutyun
+Dimitar Dimov
+1
+-
+Programirane na C++
+Magdalina Todorova, Petar Armyanov
+1
+-
+The C++ Programming Language
+Bjarne Stroustrup
+0
+05.12.2026
+Design Patterns
+Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides
+0
+01.12.2026
+Vreme razdelno
+Anton Donchev
+1
+-
+Structure and Interpretation of Computer Programs
+Harold Abelson, Gerald Sussman
+0
+05.12.2026
+Zheleznyat svetilnik
+Dimitar Talev
+1
+-
