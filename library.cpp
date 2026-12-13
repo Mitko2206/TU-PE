@@ -1,7 +1,7 @@
 // =====================================================================
-//  Библиотека – базов клас Library и производен клас BookInfo
-//  Данните се четат от файл library.txt (ако липсва, се създава
-//  с примерни данни).
+//  Library - base class Library and derived class BookInfo
+//  Data is read from the file library.txt (if it is missing,
+//  it is created with sample data).
 // =====================================================================
 #include <iostream>
 #include <fstream>
@@ -12,7 +12,7 @@
 using namespace std;
 
 // ---------------------------------------------------------------------
-//  Помощна структура за дата
+//  Helper structure for a date
 // ---------------------------------------------------------------------
 struct Date {
     int day, month, year;
@@ -42,7 +42,7 @@ ostream& operator<<(ostream& os, const Date& d) {
     return os;
 }
 
-// Формат на въвеждане: дд.мм.гггг
+// Input format: dd.mm.yyyy
 istream& operator>>(istream& is, Date& d) {
     char c1, c2;
     is >> d.day >> c1 >> d.month >> c2 >> d.year;
@@ -51,7 +51,7 @@ istream& operator>>(istream& is, Date& d) {
 }
 
 // ---------------------------------------------------------------------
-//  Помощна функция – копиране на символен низ в динамична памет
+//  Helper function - copies a C string into dynamic memory
 // ---------------------------------------------------------------------
 static char* copyStr(const char* s) {
     if (!s) s = "";
@@ -61,16 +61,16 @@ static char* copyStr(const char* s) {
 }
 
 // =====================================================================
-//  БАЗОВ КЛАС: Library
-//    1) брой заглавия на книги
-//    2) масив от заглавията (указатели към символни низове)
+//  BASE CLASS: Library
+//    1) number of book titles
+//    2) array of titles (pointers to C strings)
 // =====================================================================
 class Library {
 protected:
-    int    count;    // брой заглавия
-    char** titles;   // масив от указатели към заглавията
+    int    count;    // number of titles
+    char** titles;   // array of pointers to the titles
 
-    // Добавя ново заглавие (масивът се преоразмерява)
+    // Adds a new title (the array is resized)
     void addTitle(const char* t) {
         char** tmp = new char*[count + 1];
         for (int i = 0; i < count; i++) tmp[i] = titles[i];
@@ -121,23 +121,23 @@ public:
 };
 
 ostream& operator<<(ostream& os, const Library& lib) {
-    os << "Брой заглавия: " << lib.count << '\n';
+    os << "Number of titles: " << lib.count << '\n';
     for (int i = 0; i < lib.count; i++)
         os << "  " << i + 1 << ". " << lib.titles[i] << '\n';
     return os;
 }
 
 // =====================================================================
-//  ПРОИЗВОДЕН КЛАС: BookInfo – информация за всяка книга
-//    1) имена на автор/и
-//    2) ключ – налична ли е книгата
-//    3) дата на заемане
-//  (елемент i от всеки масив се отнася за заглавие titles[i])
+//  DERIVED CLASS: BookInfo - information about each book
+//    1) author name(s)
+//    2) key - whether the book is available
+//    3) date of borrowing
+//  (element i of every array refers to the title titles[i])
 // =====================================================================
 class BookInfo : public Library {
-    char** authors;    // автор/и (разделени със запетая)
-    bool*  available;  // true – налична, false – заета
-    Date*  dates;      // дата на заемане (празна, ако е налична)
+    char** authors;    // author(s), separated by commas
+    bool*  available;  // true = available, false = borrowed
+    Date*  dates;      // borrow date (empty if the book is available)
 
     void freeInfo() {
         for (int i = 0; i < count; i++) delete[] authors[i];
@@ -159,7 +159,7 @@ class BookInfo : public Library {
         }
     }
 
-    // Брой автори = брой запетаи + 1
+    // Number of authors = number of commas + 1
     int authorCount(int i) const {
         int k = 1;
         for (const char* p = authors[i]; *p; p++)
@@ -174,16 +174,16 @@ public:
 
     BookInfo& operator=(const BookInfo& o) {
         if (this != &o) {
-            freeInfo();                 // използва стария count
+            freeInfo();                 // uses the old count
             Library::operator=(o);
             copyInfo(o);
         }
         return *this;
     }
 
-    ~BookInfo() { freeInfo(); }        // след това се извиква ~Library()
+    ~BookInfo() { freeInfo(); }        // afterwards ~Library() is called
 
-    // Добавяне на книга
+    // Adds a book
     void addBook(const char* title, const char* auth, bool avail, const Date& d) {
         int n = count;
         char** na = new char*[n + 1];
@@ -197,12 +197,12 @@ public:
         nd[n] = avail ? Date() : d;
         delete[] authors; delete[] available; delete[] dates;
         authors = na; available = nv; dates = nd;
-        addTitle(title);                // увеличава count
+        addTitle(title);                // increases count
     }
 
-    // -------------------- работа с файл --------------------
-    // Формат: на първия ред – брой книги, после за всяка книга 4 реда:
-    //   заглавие / автор(и) / 1 или 0 (налична) / дата дд.мм.гггг или -
+    // -------------------- file handling --------------------
+    // Format: first line - number of books, then 4 lines per book:
+    //   title / author(s) / 1 or 0 (available) / date dd.mm.yyyy or -
     bool loadFromFile(const char* fname) {
         ifstream in(fname);
         if (!in) return false;
@@ -212,7 +212,7 @@ public:
         int n;
         string line;
         if (!(in >> n)) return false;
-        getline(in, line);              // край на първия ред
+        getline(in, line);              // end of the first line
 
         for (int i = 0; i < n; i++) {
             string title, auth, availStr, dateStr;
@@ -223,7 +223,7 @@ public:
             Date d;
             if (!avail) {
                 Date tmp;
-                istringstream ss(dateStr);   // използваме operator>> за Date
+                istringstream ss(dateStr);   // use operator>> for Date
                 if (ss >> tmp) d = tmp;
             }
             addBook(title.c_str(), auth.c_str(), avail, d);
@@ -244,25 +244,25 @@ public:
         return true;
     }
 
-    // -------------------- извеждане --------------------
+    // -------------------- output --------------------
     void printBook(ostream& os, int i) const {
-        os << "Заглавие: " << titles[i] << '\n'
-           << "  Автор/и: " << authors[i] << '\n'
-           << "  Статус : " << (available[i] ? "налична" : "заета") << '\n';
+        os << "Title: " << titles[i] << '\n'
+           << "  Author(s): " << authors[i] << '\n'
+           << "  Status   : " << (available[i] ? "available" : "borrowed") << '\n';
         if (!available[i])
-            os << "  Заета на: " << dates[i] << '\n';
+            os << "  Borrowed on: " << dates[i] << '\n';
     }
 
     friend ostream& operator<<(ostream& os, const BookInfo& b);
 
-    // 1) Наличните книги, подредени по азбучен ред на авторите
+    // 1) Available books, sorted alphabetically by author
     void printAvailableSorted(ostream& os) const {
         int* idx = new int[count];
         int k = 0;
         for (int i = 0; i < count; i++)
             if (available[i]) idx[k++] = i;
 
-        // сортиране по метода на мехурчето (по автор, после по заглавие)
+        // bubble sort (by author, then by title)
         for (int i = 0; i < k - 1; i++)
             for (int j = 0; j < k - 1 - i; j++) {
                 int c = strcmp(authors[idx[j]], authors[idx[j + 1]]);
@@ -271,27 +271,27 @@ public:
                 }
             }
 
-        if (k == 0) os << "Няма налични книги.\n";
+        if (k == 0) os << "There are no available books.\n";
         for (int i = 0; i < k; i++) printBook(os, idx[i]);
         delete[] idx;
     }
 
-    // 2) Заглавията на книгите, заети на зададена дата
+    // 2) Titles of the books borrowed on a given date
     void printBorrowedOn(ostream& os, const Date& d) const {
         int found = 0;
         for (int i = 0; i < count; i++)
             if (!available[i] && dates[i] == d) {
                 os << "  " << ++found << ". " << titles[i] << '\n';
             }
-        if (!found) os << "Няма книги, заети на " << d << ".\n";
+        if (!found) os << "No books were borrowed on " << d << ".\n";
     }
 
-    // 3) Записва във файл книгите с повече от един автор
+    // 3) Saves the books with more than one author to a file
     int saveMultiAuthor(const char* fname) const {
         ofstream out(fname);
         if (!out) return -1;
         int k = 0;
-        out << "Книги с повече от един автор\n"
+        out << "Books with more than one author\n"
             << "============================\n";
         for (int i = 0; i < count; i++)
             if (authorCount(i) > 1) {
@@ -299,13 +299,13 @@ public:
                 out << '\n';
                 k++;
             }
-        out << "Общо: " << k << '\n';
+        out << "Total: " << k << '\n';
         return k;
     }
 };
 
 ostream& operator<<(ostream& os, const BookInfo& b) {
-    os << static_cast<const Library&>(b);          // данните от базовия клас
+    os << static_cast<const Library&>(b);          // data from the base class
     os << "-------------------------------------------\n";
     for (int i = 0; i < b.count; i++) {
         b.printBook(os, i);
@@ -315,7 +315,7 @@ ostream& operator<<(ostream& os, const BookInfo& b) {
 }
 
 // ---------------------------------------------------------------------
-//  Създаване на файл с примерни данни, ако такъв няма
+//  Creates a file with sample data if there is none
 // ---------------------------------------------------------------------
 void createSampleFile(const char* fname) {
     BookInfo b;
@@ -339,39 +339,39 @@ int main() {
 
     BookInfo lib;
     if (!lib.loadFromFile(DATA_FILE)) {
-        cout << "Файлът " << DATA_FILE << " не е намерен – създава се с примерни данни.\n\n";
+        cout << "File " << DATA_FILE << " not found - creating it with sample data.\n\n";
         createSampleFile(DATA_FILE);
         if (!lib.loadFromFile(DATA_FILE)) {
-            cerr << "Грешка при четене на " << DATA_FILE << '\n';
+            cerr << "Error reading " << DATA_FILE << '\n';
             return 1;
         }
     }
 
-    cout << "========== ВСИЧКИ КНИГИ ==========\n" << lib;
+    cout << "========== ALL BOOKS ==========\n" << lib;
 
     // 1)
-    cout << "\n===== 1) НАЛИЧНИ КНИГИ (по азбучен ред на авторите) =====\n";
+    cout << "\n===== 1) AVAILABLE BOOKS (sorted by author) =====\n";
     lib.printAvailableSorted(cout);
 
     // 2)
-    cout << "\n===== 2) КНИГИ, ЗАЕТИ НА ЗАДАДЕНА ДАТА =====\n";
+    cout << "\n===== 2) BOOKS BORROWED ON A GIVEN DATE =====\n";
     Date d;
     while (true) {
-        cout << "Въведете дата (дд.мм.гггг): ";
+        cout << "Enter a date (dd.mm.yyyy): ";
         if (cin >> d && d.isValid()) break;
         if (cin.eof()) return 1;
-        cout << "Невалидна дата! Опитайте отново.\n";
+        cout << "Invalid date! Please try again.\n";
         cin.clear();
         cin.ignore(10000, '\n');
     }
-    cout << "Заети на " << d << ":\n";
+    cout << "Borrowed on " << d << ":\n";
     lib.printBorrowedOn(cout, d);
 
     // 3)
-    cout << "\n===== 3) КНИГИ С ПОВЕЧЕ ОТ ЕДИН АВТОР =====\n";
+    cout << "\n===== 3) BOOKS WITH MORE THAN ONE AUTHOR =====\n";
     int k = lib.saveMultiAuthor(MULTI_FILE);
-    if (k < 0) cerr << "Грешка при запис в " << MULTI_FILE << '\n';
-    else       cout << "Записани " << k << " книги във файл " << MULTI_FILE << ".\n";
+    if (k < 0) cerr << "Error writing to " << MULTI_FILE << '\n';
+    else       cout << "Saved " << k << " book(s) to the file " << MULTI_FILE << ".\n";
 
     return 0;
 }
